@@ -1,6 +1,73 @@
-﻿################################################################################
-# Este arquivo .gitignore foi criado automaticamente pelo Microsoft(R) Visual Studio.
-################################################################################
+# ========================
+# Build and output folders
+# ========================
+bin/
+obj/
+out/
+TestResults/
+*.dll
+*.exe
+*.pdb
+*.cache
+*.log
+*.vsix
 
-/.vs
-/LDS_G08/.vs/LDS_G08
+# ========================
+# Visual Studio
+# ========================
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.VC.db
+*.VC.VC.opendb
+
+# ========================
+# Rider / JetBrains
+# ========================
+.idea/
+*.sln.iml
+*.DotSettings.user
+
+# ========================
+# VS Code
+# ========================
+.vscode/
+
+# ========================
+# NuGet
+# ========================
+*.nupkg
+*.snupkg
+packages/
+.nuget/
+
+# ========================
+# IIS / ASP.NET
+# ========================
+ScaffoldingReadMe.txt
+*.publishsettings
+*.dbmdl
+
+# ========================
+# Resharper
+# ========================
+_ReSharper*/
+*.DotSettings.user
+
+# ========================
+# User-specific files
+# ========================
+*.rsuser
+*.user
+*.userosscache
+
+# ========================
+# Others / Misc
+# ========================
+*.cache
+*.class
+*.zip
+*.tar.gz
+
