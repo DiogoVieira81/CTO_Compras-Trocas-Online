@@ -1,7 +1,6 @@
 stages:
   - build
   - test
-  #- publish
 
 variables:
   DOTNET_VERSION: "8.0"
@@ -26,7 +25,7 @@ build:
       - .nuget/packages/
   script:
     - cd LDS_G08
-    - echo "Restoring packages (solution: LDS_G08.sln)"
+    - echo "Restoring packages"
     - dotnet restore LDS_G08.sln --packages $NUGET_PACKAGES
     - echo "Building solution"
     - dotnet build LDS_G08.sln -c Release --no-restore
@@ -53,14 +52,3 @@ test:
       coverage_report:
         coverage_format: cobertura
         path: "$TEST_RESULTS_DIR/**/coverage.cobertura.xml"
-
-#publicar artefactos (API compilada)
-#publish:
-  #stage: publish
-  #script:
-    #- echo "Publishing the project"
-    #- dotnet publish -c Release -o $BUILD_DIR/publish
-  #artifacts:
-    #paths:
-      #- $BUILD_DIR/publish
-    #expire_in: 1 week
