@@ -13,10 +13,6 @@ variables:
 
 image: mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION}
 
-before_script:
-  - dotnet --version
-  - dotnet restore
-
 build:
   stage: build
   script:
