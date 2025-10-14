@@ -1,12 +1,66 @@
+stages:
+  - build
+  - test
+  #- publish
+
+variables:
+  DOTNET_VERSION: "8.0"
+  BUILD_DIR: "build"
+  TEST_RESULTS_DIR: "test_results"
+  NUGET_PACKAGES: "$CI_PROJECT_DIR/.nuget/packages"
+  GIT_STRATEGY: clone
+  GIT_CHECKOUT: "true"
+  CI_REPOSITORY_URL: "https://gitlab.estg.ipp.pt/lds_g08/lds_cto.git"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+
+image: mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION}
+
+before_script:
+  - dotnet --info
+
 build:
   stage: build
+  cache:
+    key: "$CI_PROJECT_ID-dotnet-nuget"
+    paths:
+      - .nuget/packages/
   script:
-    - echo "Listing repo root"
-    - pwd
-    - ls -la
-    - echo "Recursive listing (top 3 levels)"
-    - find . -maxdepth 3 -type f -name "*.sln" -o -name "*.csproj" -print
-    - echo "Contents:"
-    - find . -maxdepth 2 -print
-    - echo "Now attempting to build (will fail if no .sln/.csproj in cwd)"
-    - dotnet build
+    - cd LDS_G08
+    - echo "Restoring packages (solution: LDS_G08.sln)"
+    - dotnet restore LDS_G08.sln --packages $NUGET_PACKAGES
+    - echo "Building solution"
+    - dotnet build LDS_G08.sln -c Release --no-restore
+    - mkdir -p $CI_PROJECT_DIR/$BUILD_DIR
+    - cp -r ./Backend/bin/Release/* $CI_PROJECT_DIR/$BUILD_DIR/ || true
+  artifacts:
+    paths:
+      - $BUILD_DIR
+
+test:
+  stage: test
+  dependencies:
+    - build
+  script:
+    - cd LDS_G08
+    - echo "Running tests"
+    - dotnet test ./LDS_G08.sln --no-build --logger "trx;LogFileName=results.trx" --results-directory $TEST_RESULTS_DIR
+  artifacts:
+    when: always
+    paths:
+      - $TEST_RESULTS_DIR
+    reports:
+      junit: "$TEST_RESULTS_DIR/**/*.trx"
+      coverage_report:
+        coverage_format: cobertura
+        path: "$TEST_RESULTS_DIR/**/coverage.cobertura.xml"
+
+#publicar artefactos (API compilada)
+#publish:
+  #stage: publish
+  #script:
+    #- echo "Publishing the project"
+    #- dotnet publish -c Release -o $BUILD_DIR/publish
+  #artifacts:
+    #paths:
+      #- $BUILD_DIR/publish
+    #expire_in: 1 week
