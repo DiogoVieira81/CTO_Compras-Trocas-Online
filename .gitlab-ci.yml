@@ -7,6 +7,9 @@ variables:
   DOTNET_VERSION: "8.0"
   BUILD_DIR: "build"
   TEST_RESULTS_DIR: "test_results"
+  GIT_STRATEGY: clone
+  GIT_CHECKOUT: "true"
+  CI_REPOSITORY_URL: "https://gitlab.estg.ipp.pt/lds_g08/lds_cto.git"
 
 image: mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION}
 
