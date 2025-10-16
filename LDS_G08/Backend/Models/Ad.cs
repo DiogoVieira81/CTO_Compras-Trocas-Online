@@ -1,0 +1,69 @@
+﻿using static System.Net.Mime.MediaTypeNames;
+
+namespace Backend.Models
+{
+    /// <summary> Representa um anúncio/publicação. </summary>
+    public class Ad
+    {
+        /// <summary>Identificador único do anúncio (PK).</summary>
+        public int AdId { get; set; }
+
+        /// <summary>ID da categoria deste anúncio. (FK)</summary>
+        public int CategoryId { get; set; }
+
+        /// <summary>ID do dono do anúncio. (FK)</summary>
+        public int SellerId { get; set; }
+
+        /// <summary>Título do anúncio.</summary>
+        public required string Title { get; set; }
+
+        /// <summary>Preço do artigo.</summary>
+        public required decimal Price { get; set; }
+
+        /// <summary>Descrição do anúncio.</summary>
+        public required string Description { get; set; }
+
+        /// <summary>Estado do artigo.</summary>
+        public required string State { get; set; }
+
+        /// <summary>Quantidade em stock.</summary>
+        public required int Quantity { get; set; }
+
+        /// <summary>Indicador da intenção de reposição do stock ~do produto.</summary>
+        public required bool Restock { get; set; }
+
+        /// <summary>Indica se o anúncio é de troca ou não.</summary>
+        public required bool IsTrade { get; set; }
+
+        /// <summary>Custo de envio associado.</summary>
+        public required decimal SendingCost { get; set; }
+
+        /// <summary>Média das avaliações do anúncio.</summary>
+        public required decimal AvgRating { get; set; }
+
+        /// <summary>Data de criação do anúncio.</summary>
+        public required DateTime CreatedAt { get; set; }
+
+
+        /// <summary>Categoria do anúncio.</summary>
+        public required Category Category { get; set; }
+
+        /// <summary>Vendedor do anúncio.</summary>
+        public required User Seller { get; set; }
+
+        /// <summary>Imagens associadas a este anúncio.</summary>
+        public required ICollection<ImageAd> Images { get; set; } = [];
+
+        /// <summary>Denúncias deste anúncio.</summary>
+        public required ICollection<Report> Reports { get; set; } = [];
+
+        /// <summary>Utilizadores que favoritaram este anúncio.</summary>
+        public required ICollection<Favorite> FavoritedBy { get; set; } = [];
+
+        /// <summary>Avaliações feitas a este anúncio.</summary>
+        public required ICollection<AdRating> AdRatings { get; set; } = [];
+
+        /// <summary>Compras deste anúncio.</summary>
+        public required ICollection<Transaction> Transactions { get; set; } = [];
+    }
+}
