@@ -1,4 +1,6 @@
-﻿namespace Backend.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Backend.Models
 {
     /// <summary> Avaliação de um utilizador (um utilizador a avaliar outro). </summary>
     public class UserRating
@@ -16,9 +18,11 @@
         public required int Rating { get; set; }
 
         /// <summary>Comentário opcional associado à avaliação.</summary>
+        [StringLength(100, MinimumLength = 5)]
         public string? Comment { get; set; }
 
         /// <summary>URL opcional de imagem associada.</summary>
+        [StringLength(200, MinimumLength = 5)]
         public string? ImageURL { get; set; }
 
         /// <summary>Data de criação da avaliação.</summary>

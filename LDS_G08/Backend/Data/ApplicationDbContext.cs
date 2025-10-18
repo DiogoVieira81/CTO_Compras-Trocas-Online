@@ -115,41 +115,36 @@ namespace Backend.Data
             modelBuilder.Entity<Favorite>()
                 .HasKey(f => new { f.UserId, f.AdId });
 
-            // Relations: Ad -> Category (many-to-one)
             modelBuilder.Entity<Ad>()
                 .HasOne(a => a.Category)
                 .WithMany(c => c.Ads)
                 .HasForeignKey(a => a.CategoryId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Ad -> Seller (User)
             modelBuilder.Entity<Ad>()
                 .HasOne(a => a.Seller)
                 .WithMany(u => u.Ads)
                 .HasForeignKey(a => a.SellerId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            // Images -> Ad
             modelBuilder.Entity<ImageAd>()
                 .HasOne(i => i.Ad)
                 .WithMany(a => a.Images)
                 .HasForeignKey(i => i.AdId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // Report -> Ad, Report -> Author(User)
             modelBuilder.Entity<Report>()
                 .HasOne(r => r.Ad)
                 .WithMany(a => a.Reports)
                 .HasForeignKey(r => r.AdId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Restrict);///-------------------------------------
 
             modelBuilder.Entity<Report>()
                 .HasOne(r => r.Author)
                 .WithMany(u => u.ReportsAuthored)
                 .HasForeignKey(r => r.AuthorId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Restrict);///--------------------------------------
 
-            // Favorites
             modelBuilder.Entity<Favorite>()
                 .HasOne(f => f.User)
                 .WithMany(u => u.Favorites)
@@ -162,20 +157,18 @@ namespace Backend.Data
                 .HasForeignKey(f => f.AdId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            // UserRating: two relations to User (Rater and Rated)
             modelBuilder.Entity<UserRating>()
                 .HasOne(ur => ur.Rater)
                 .WithMany(u => u.UserRatingsPublished)
                 .HasForeignKey(ur => ur.RaterId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.ClientSetNull);///-------------------------------
 
             modelBuilder.Entity<UserRating>()
                 .HasOne(ur => ur.Rated)
                 .WithMany(u => u.RatingsReceived)
                 .HasForeignKey(ur => ur.RatedId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Cascade);
 
-            // AdRating
             modelBuilder.Entity<AdRating>()
                 .HasOne(ar => ar.Ad)
                 .WithMany(a => a.AdRatings)
@@ -186,34 +179,202 @@ namespace Backend.Data
                 .HasOne(ar => ar.Rater)
                 .WithMany(u => u.AdRatingsPublished)
                 .HasForeignKey(ar => ar.RaterId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.ClientSetNull);///--------------------------------------
 
-            // Transaction
             modelBuilder.Entity<Transaction>()
                 .HasOne(t => t.Buyer)
                 .WithMany(u => u.TransactionsAsBuyer)
                 .HasForeignKey(t => t.BuyerId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.ClientSetNull);///------------------------------------
 
             modelBuilder.Entity<Transaction>()
                 .HasOne(t => t.Ad)
                 .WithMany(a => a.Transactions)
                 .HasForeignKey(t => t.AdId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.Restrict);///-----------------------------------------
+      
+            modelBuilder.Entity<User>(entity => 
+            {
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "CK_User_Avg_Rating_Value",
+                    "[AvgRating] >= 1 AND [AvgRating] <= 5"));
 
-            // Property tuning (optional): precision for decimals
-            modelBuilder.Entity<Ad>()
-                .Property(a => a.Price).HasColumnType("decimal(18,2)");
-            modelBuilder.Entity<Ad>()
-                .Property(a => a.SendingCost).HasColumnType("decimal(18,2)");
-            modelBuilder.Entity<Ad>()
-                .Property(a => a.AvgRating).HasColumnType("decimal(3,2)");
+                entity.Property(u => u.AvgRating).HasPrecision(3, 2);
 
-            modelBuilder.Entity<User>()
-                .Property(u => u.AvgRating).HasColumnType("decimal(3,2)");
+                entity.Property(u => u.Name).HasMaxLength(50);
 
-            modelBuilder.Entity<Transaction>()
-                .Property(t => t.Value).HasColumnType("decimal(18,2)");
+                entity.Property(u => u.Email).HasMaxLength(50);
+                
+                entity.HasIndex(u => u.Email).IsUnique();
+
+                entity.Property(u => u.Phone).HasMaxLength(14);
+                
+                entity.HasIndex(u => u.Phone).IsUnique();
+
+                entity.Property(u => u.Password).HasMaxLength(16);
+
+                entity.Property(u => u.Location).HasMaxLength(50);
+
+                entity.Property(u => u.ProfileImage).HasMaxLength(200);
+            });
+
+
+            modelBuilder.Entity<Ad>(entity =>
+            {
+                entity.Property(a => a.Price).HasPrecision(18, 2);
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "CK_Price_Higher_That_0_Or_Null",
+                    "[Price] > 0 OR [Price] IS NULL"));
+
+                entity.Property(a => a.AvgRating).HasPrecision(3, 2);
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "CK_User_Avg_Rating_Value",
+                    "[AvgRating] >= 1 AND [AvgRating] <= 5"));
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "RI_Category_Id_Higher_That_0",
+                    "[CategoryId] > 0"));
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "RI_Seller_Id_Higher_That_0",
+                    "[SellerId] > 0"));
+
+                entity.Property(u => u.Title).HasMaxLength(60);
+
+                entity.Property(u => u.Description).HasMaxLength(300);
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "CK_State_Allowed_Values",
+                    "[State] IN ('Novo', 'Em bom estado', 'Usado')"));
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "CK_Quantity_Allowed_Value",
+                    "[Quantity] BETWEEN 1 AND 1000"));
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "CK_Sending_Cost_Value",
+                    "[SendingCost] >= 0 OR [SendingCost] IS NULL"));
+
+                entity.Property(a => a.SendingCost).HasPrecision(18, 2);
+            });
+
+            modelBuilder.Entity<UserRating>(entity =>
+            {
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "RI_Rater_Id_Higher_That_0",
+                    "[RaterId] > 0"));
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "RI_Rated_Id_Higher_That_0",
+                    "[RatedId] > 0"));
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "CK_Rating_Value_Range",
+                    "[Rating] BETWEEN 1 AND 5"));
+
+                entity.Property(u => u.Comment).HasMaxLength(100);
+
+                entity.Property(u => u.ImageURL).HasMaxLength(200);
+            });
+
+            modelBuilder.Entity<Report>(entity =>
+            {
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "RI_Author_Id_Higher_That_0",
+                    "[AuthorId] > 0"));
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "RI_Ad_Id_Higher_That_0",
+                    "[AdId] > 0"));
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "CK_Reason_Allowed_Values",
+                    "[Reason] IN ('Dados de vendedor errados', " +
+                    "'Problemas com o artigo/serviço', " +
+                    "'Anúncio enganoso (não fraudulento)', " +
+                    "'Fraude', 'Conteúdo ofensivo ou de mau gosto')"));///-----------------------------
+
+                entity.Property(u => u.Description).HasMaxLength(300);
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "CK_State_Allowed_Values",
+                    "[State] IN ('Aprovada', 'Negada', 'Em análise')"));
+            });
+
+            modelBuilder.Entity<AdRating>(entity =>
+            {
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "RI_(Ad)_Ad_Id_Higher_That_0",
+                    "[AdId] > 0"));
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "RI_(Ad)_Rater_Id_Higher_That_0",
+                    "[RaterId] > 0"));
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "CK_(Ad)_Rating_Value_Range",
+                    "[Rating] BETWEEN 1 AND 5"));
+
+                entity.Property(u => u.Comment).HasMaxLength(100);
+
+                entity.Property(u => u.ImageURL).HasMaxLength(200);
+            });
+
+            modelBuilder.Entity<Transaction>(entity =>
+            {
+                entity.Property(t => t.Value).HasPrecision(18, 2);
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "RI_(Transaction)_Value_Higher_That_0",
+                    "[Value] > 0"));
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "RI_(Transaction)_Ad_Id_Higher_That_0",
+                    "[AdId] > 0"));
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "RI_Buyer_Id_Higher_That_0",
+                    "[BuyerId] > 0"));
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "RI_(Transaction)_Quantity_Higher_That_0",
+                    "[Quantity] > 0"));
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "CK_(Transaction)_State_Allowed_Values",
+                    "[State] IN ('Pendente', 'Enviado para o armazém', 'Recebido')"));
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "CK_Paymment Method_Allowed_Values",
+                    "[PaymentMethod] IN ('MBWay', 'Cartão Bancário')"));
+            });
+
+            modelBuilder.Entity<ImageAd>(entity =>
+            {
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "RI_(Image)_Ad_Id_Higher_That_0",
+                    "[AdId] > 0"));
+
+                entity.Property(u => u.ImageURL).HasMaxLength(200);
+            });
+
+            modelBuilder.Entity<Category>(entity =>
+            {
+                entity.HasIndex(u => u.Name).IsUnique();
+            });
+
+            modelBuilder.Entity<Favorite>(entity =>
+            {
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "RI_(Favourite)_User_Id_Higher_That_0",
+                    "[UserId] > 0"));
+
+                entity.ToTable(t => t.HasCheckConstraint(
+                    "RI_(Favourite)_Ad_Id_Higher_That_0",
+                    "[AdId] > 0"));
+            });
         }
     }
 }

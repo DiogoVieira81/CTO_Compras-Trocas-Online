@@ -1,4 +1,6 @@
-﻿namespace Backend.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Backend.Models
 {
     /// <summary> Imagem associada a um anúncio. </summary>
     public class ImageAd
@@ -10,6 +12,7 @@
         public int AdId { get; set; }
 
         /// <summary>URL ou caminho da imagem.</summary>
+        [StringLength(200, MinimumLength = 5)]
         public required string ImageURL { get; set; }
 
         /// <summary>Anúncio ao qual esta imagem pertence.</summary>

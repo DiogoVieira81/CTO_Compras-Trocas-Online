@@ -1,4 +1,6 @@
-﻿namespace Backend.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Backend.Models
 {
     /// <summary> Categoria de anúncios. </summary>
     public class Category
@@ -7,6 +9,7 @@
         public int CategoryId { get; set; }
 
         /// <summary>Nome da categoria.</summary>
+        [StringLength(20, MinimumLength = 2)]
         public required string Name { get; set; }
 
         /// <summary>Indica se a categoria foi aprovada.</summary>

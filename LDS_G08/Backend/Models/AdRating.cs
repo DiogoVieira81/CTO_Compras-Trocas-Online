@@ -1,4 +1,6 @@
-﻿namespace Backend.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Backend.Models
 {
     /// <summary> Avaliação de um anúncio. </summary>
     public class AdRating
@@ -16,10 +18,12 @@
         public required int Rating { get; set; }
 
         /// <summary>Comentário opcional.</summary>
-        public required string Comment { get; set; }
+        [StringLength(100, MinimumLength = 5)]
+        public string? Comment { get; set; }
 
         /// <summary>URL de imagem opcional.</summary>
-        public required string ImageURL { get; set; }
+        [StringLength(200, MinimumLength = 5)]
+        public string? ImageURL { get; set; }
 
         /// <summary>Data de criação da avaliação.</summary>
         public required DateTime CreatedAt { get; set; }

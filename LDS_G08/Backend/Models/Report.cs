@@ -1,4 +1,6 @@
-﻿namespace Backend.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace Backend.Models
 {
     /// <summary> Denúncia feita por um utilizador a um anúncio. </summary>
     public class Report
@@ -16,7 +18,8 @@
         public required string Reason { get; set; }
 
         /// <summary>Descrição detalhada do problema.</summary>
-        public required string Description { get; set; }
+        [StringLength(300, MinimumLength = 5)]
+        public string? Description { get; set; }
 
         /// <summary>Estado da denúncia.</summary>
         public required string State { get; set; } = "open";

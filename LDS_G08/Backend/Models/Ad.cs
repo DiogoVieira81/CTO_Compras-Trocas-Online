@@ -1,4 +1,5 @@
-﻿using static System.Net.Mime.MediaTypeNames;
+﻿using System.ComponentModel.DataAnnotations;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace Backend.Models
 {
@@ -15,13 +16,15 @@ namespace Backend.Models
         public int SellerId { get; set; }
 
         /// <summary>Título do anúncio.</summary>
+        [StringLength(60, MinimumLength = 2)]
         public required string Title { get; set; }
 
         /// <summary>Preço do artigo.</summary>
-        public required decimal Price { get; set; }
+        public decimal? Price { get; set; }
 
         /// <summary>Descrição do anúncio.</summary>
-        public required string Description { get; set; }
+        [StringLength(300, MinimumLength = 5)]
+        public string? Description { get; set; }
 
         /// <summary>Estado do artigo.</summary>
         public required string State { get; set; }
@@ -36,10 +39,10 @@ namespace Backend.Models
         public required bool IsTrade { get; set; }
 
         /// <summary>Custo de envio associado.</summary>
-        public required decimal SendingCost { get; set; }
+        public decimal? SendingCost { get; set; }
 
         /// <summary>Média das avaliações do anúncio.</summary>
-        public required decimal AvgRating { get; set; }
+        public decimal? AvgRating { get; set; }
 
         /// <summary>Data de criação do anúncio.</summary>
         public required DateTime CreatedAt { get; set; }
