@@ -25,9 +25,9 @@
         public required DateTime CreatedAt { get; set; }
 
         /// <summary>Utilizador que foi avaliado.</summary>
-        public required User Rated { get; set; }
+        public required virtual User Rated { get; set; }
 
         /// <summary>Utilizador que avaliou.</summary>
-        public required User Rater { get; set; }
+        public required virtual User Rater { get; set; }
     }
 }

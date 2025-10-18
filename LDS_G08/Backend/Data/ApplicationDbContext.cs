@@ -34,14 +34,38 @@ namespace Backend.Data
             {
                 var config = new ConfigurationBuilder()
                     .SetBasePath(Directory.GetCurrentDirectory())
-                    .AddUserSecrets<ApplicationDbContext>()
+                    .AddJsonFile("appsettings.json", optional: false)
+                    .AddUserSecrets<ApplicationDbContext>(optional: true)
+                    .AddEnvironmentVariables()
                     .Build();
 
+                var rawConnection = config.GetConnectionString("DefaultConnection");
                 var dbPassword = config["DB_PASSWORD"];
+                var connectionString = "";
 
-                optionsBuilder
-                .UseLazyLoadingProxies()
-                .UseSqlServer(@"Server=localhost;Initial Catalog=LDS_G08;Trusted_Connection=True;TrustServerCertificate=True;");
+                try
+                {
+                    if (string.IsNullOrWhiteSpace(rawConnection))
+                        throw new InvalidOperationException("Connection string 'DefaultConnection' não encontrada em appsettings.json.");
+
+                    if (string.IsNullOrWhiteSpace(dbPassword))
+                        throw new InvalidOperationException("DB_PASSWORD não configurada (user-secrets/env).");
+
+                    connectionString = rawConnection.Replace("{PASSWORD}", dbPassword ?? string.Empty);
+                    var masked = connectionString;
+                    if (!string.IsNullOrEmpty(dbPassword))
+                        masked = masked.Replace(dbPassword, "***");
+                    Console.WriteLine($"[Debug] Using connection: {masked}");
+
+
+                    optionsBuilder
+                    .UseLazyLoadingProxies()
+                    .UseSqlServer(connectionString);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    Console.WriteLine(ex.Message);
+                }
 
             }
         }

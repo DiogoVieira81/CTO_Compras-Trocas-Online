@@ -39,24 +39,24 @@
         public decimal AvgRating { get; set; }
 
         /// <summary> Anúncios publicados por este utilizador. </summary>
-        public required ICollection<Ad> Ads { get; set; } = [];
+        public required virtual ICollection<Ad> Ads { get; set; } = [];
 
         /// <summary>Avaliações feitas por outros utilizadores a este.</summary>
-        public required ICollection<UserRating> RatingsReceived { get; set; } = [];
+        public required virtual ICollection<UserRating> RatingsReceived { get; set; } = [];
 
         /// <summary>Avaliações publicadas por este utilizador a outros.</summary>
-        public required ICollection<UserRating> UserRatingsPublished { get; set; } = [];
+        public required virtual ICollection<UserRating> UserRatingsPublished { get; set; } = [];
 
         /// <summary>Avaliações de anúncios publicadas por este utilizador.</summary>
-        public required ICollection<AdRating> AdRatingsPublished { get; set; } = [];
+        public required virtual ICollection<AdRating> AdRatingsPublished { get; set; } = [];
 
         /// <summary>Denúncias que este utilizador submeteu.</summary>
-        public required ICollection<Report> ReportsAuthored { get; set; } = [];
+        public required virtual ICollection<Report> ReportsAuthored { get; set; } = [];
 
         /// <summary>Favoritos do utilizador.</summary>
-        public required ICollection<Favorite> Favorites { get; set; } = [];
+        public required virtual ICollection<Favorite> Favorites { get; set; } = [];
 
         /// <summary>Histórico de compras do utilizador.</summary>
-        public required ICollection<Transaction> TransactionsAsBuyer { get; set; } = [];
+        public required virtual ICollection<Transaction> TransactionsAsBuyer { get; set; } = [];
     }
 }

@@ -10,9 +10,9 @@
         public int AdId { get; set; }
 
         /// /// <summary>Utilizador que favoritou.</summary>
-        public required User User { get; set; }
+        public required virtual User User { get; set; }
 
         /// <summary>Anúncio favorito.</summary>
-        public required Ad Ad { get; set; }
+        public required virtual Ad Ad { get; set; }
     }
 }

@@ -28,9 +28,9 @@
         public required string PaymentMethod { get; set; }
 
         /// <summary>Comprador.</summary>
-        public required User Buyer { get; set; }
+        public required virtual User Buyer { get; set; }
 
         /// <summary>Anúncio.</summary>
-        public required Ad Ad { get; set; }
+        public required virtual Ad Ad { get; set; }
     }
 }

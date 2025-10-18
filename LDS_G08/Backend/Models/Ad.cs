@@ -46,24 +46,24 @@ namespace Backend.Models
 
 
         /// <summary>Categoria do anúncio.</summary>
-        public required Category Category { get; set; }
+        public required virtual Category Category { get; set; }
 
         /// <summary>Vendedor do anúncio.</summary>
-        public required User Seller { get; set; }
+        public required virtual User Seller { get; set; }
 
         /// <summary>Imagens associadas a este anúncio.</summary>
-        public required ICollection<ImageAd> Images { get; set; } = [];
+        public required virtual ICollection<ImageAd> Images { get; set; } = [];
 
         /// <summary>Denúncias deste anúncio.</summary>
-        public required ICollection<Report> Reports { get; set; } = [];
+        public required virtual ICollection<Report> Reports { get; set; } = [];
 
         /// <summary>Utilizadores que favoritaram este anúncio.</summary>
-        public required ICollection<Favorite> FavoritedBy { get; set; } = [];
+        public required virtual ICollection<Favorite> FavoritedBy { get; set; } = [];
 
         /// <summary>Avaliações feitas a este anúncio.</summary>
-        public required ICollection<AdRating> AdRatings { get; set; } = [];
+        public required virtual ICollection<AdRating> AdRatings { get; set; } = [];
 
         /// <summary>Compras deste anúncio.</summary>
-        public required ICollection<Transaction> Transactions { get; set; } = [];
+        public required virtual ICollection<Transaction> Transactions { get; set; } = [];
     }
 }

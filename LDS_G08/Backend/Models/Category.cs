@@ -13,6 +13,6 @@
         public required bool Approved { get; set; } = false;
 
         /// <summary>Anúncios pertencentes a esta categoria.</summary>
-        public required ICollection<Ad> Ads { get; set; } = [];
+        public required virtual ICollection<Ad> Ads { get; set; } = [];
     }
 }

@@ -13,6 +13,6 @@
         public required string ImageURL { get; set; }
 
         /// <summary>Anúncio ao qual esta imagem pertence.</summary>
-        public required Ad Ad { get; set; }
+        public required virtual Ad Ad { get; set; }
     }
 }

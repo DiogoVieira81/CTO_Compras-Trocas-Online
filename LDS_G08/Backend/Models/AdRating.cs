@@ -25,9 +25,9 @@
         public required DateTime CreatedAt { get; set; }
 
         /// <summary>Anúncio avaliado.</summary>
-        public required Ad Ad { get; set; }
+        public required virtual Ad Ad { get; set; }
 
         /// <summary>Utilizador que avaliou.</summary>
-        public required User Rater { get; set; }
+        public required virtual User Rater { get; set; }
     }
 }

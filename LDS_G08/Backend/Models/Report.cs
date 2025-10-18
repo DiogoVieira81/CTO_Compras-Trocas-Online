@@ -25,9 +25,9 @@
         public required DateTime CreatedAt { get; set; }
 
         /// <summary>Autor da denúncia.</summary>
-        public required User Author { get; set; }
+        public required virtual User Author { get; set; }
 
         /// <summary>Anúncio denunciado.</summary>
-        public required Ad Ad { get; set; }
+        public required virtual Ad Ad { get; set; }
     }
 }
