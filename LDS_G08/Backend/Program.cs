@@ -1,4 +1,5 @@
 using Backend.Data;
+using Backend.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
@@ -11,10 +12,28 @@ namespace Backend
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            var config = builder.Configuration;
+
             // Add services to the container.
-            var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+            var rawConnection = config.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+
+            var dbPassword = config["DB_PASSWORD"];
+
+            string connectionString;
+            if (rawConnection.Contains("{PASSWORD}"))
+            {
+                if (string.IsNullOrWhiteSpace(dbPassword))
+                {
+                    throw new InvalidOperationException("DB_PASSWORD não configurada (user-secrets / environment).");
+                }
+                connectionString = rawConnection.Replace("{PASSWORD}", dbPassword);
+            }
+            else
+            {
+                connectionString = rawConnection;
+            }
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseSqlServer(connectionString));
+                options.UseLazyLoadingProxies().UseSqlServer(connectionString));
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
             builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
