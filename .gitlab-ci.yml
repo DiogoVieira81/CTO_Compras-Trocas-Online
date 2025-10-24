@@ -11,6 +11,7 @@ variables:
   GIT_CHECKOUT: "true"
   CI_REPOSITORY_URL: "https://gitlab.estg.ipp.pt/lds_g08/lds_cto.git"
   DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  BUILD_CONFIGURATION: "Release"
 
 image: mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION}
 
@@ -28,12 +29,14 @@ build:
     - echo "Restoring packages"
     - dotnet restore LDS_G08.sln --packages $NUGET_PACKAGES
     - echo "Building solution"
-    - dotnet build LDS_G08.sln -c Release --no-restore
+    - dotnet build LDS_G08.sln -c $BUILD_CONFIGURATION --no-restore
     - mkdir -p $CI_PROJECT_DIR/$BUILD_DIR
-    - cp -r ./Backend/bin/Release/* $CI_PROJECT_DIR/$BUILD_DIR/ || true
+    - cp -r ./Backend/bin/$BUILD_CONFIGURATION/* $CI_PROJECT_DIR/$BUILD_DIR/ || true
   artifacts:
     paths:
       - $BUILD_DIR
+      - LDS_G08/**/bin/$BUILD_CONFIGURATION/**/*
+      - LDS_G08/**/obj/$BUILD_CONFIGURATION/**/*
 
 test:
   stage: test
@@ -42,7 +45,8 @@ test:
   script:
     - cd LDS_G08
     - echo "Running tests"
-    - dotnet test ./LDS_G08.sln --no-build --logger "trx;LogFileName=results.trx" --results-directory $TEST_RESULTS_DIR
+    - mkdir -p $CI_PROJECT_DIR/$TEST_RESULTS_DIR
+    - dotnet test ./LDS_G08.sln -c $BUILD_CONFIGURATION --no-build --logger "trx;LogFileName=results.trx" --results-directory $CI_PROJECT_DIR/$TEST_RESULTS_DIR
   artifacts:
     when: always
     paths:
