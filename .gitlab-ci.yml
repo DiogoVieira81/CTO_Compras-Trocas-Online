@@ -1,123 +1,36 @@
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH
+  
 stages:
-  - format check
-  - build
-  - test
-  - deploy
+  - triggers
 
-variables:
-  DOTNET_VERSION: "8.0"
-  BUILD_DIR: "build"
-  TEST_RESULTS_DIR: "test_results"
-  PUBLISH_DIR: "publish"
-  NUGET_PACKAGES: "$CI_PROJECT_DIR/.nuget/packages"
-  GIT_STRATEGY: clone
-  GIT_CHECKOUT: "true"
-  CI_REPOSITORY_URL: "https://gitlab.estg.ipp.pt/lds_g08/lds_cto.git"
-  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
-  BUILD_CONFIGURATION: "Release"
+trigger_backend:
+  stage: triggers
+  trigger:
+    include: Backend/.gitlab-ci.yml
+  rules:
+    - changes:
+        - Backend/**/*
+      when: always
+    - when: never
 
-image: mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION}
+trigger_frontend_web:
+  stage: triggers
+  trigger:
+    include: Frontend_Web/.gitlab-ci.yml
+  rules:
+    - changes:
+        - Frontend_Web/lds_cto_frontend_web/**/*
+      when: always
+    - when: never
 
-before_script:
-  - dotnet --info
-
-format check:
-  stage: format check
-  image: mcr.microsoft.com/dotnet/sdk:8.0
-  script:
-    - echo "Restoring dependencies"
-    - cd LDS_G08
-    - dotnet restore
-    - echo "Checking the code formatting"
-    - dotnet format LDS_G08.sln --verify-no-changes --diagnostics none
-
-build:
-  stage: build
-  cache:
-    key: "$CI_PROJECT_ID-dotnet-nuget"
-    paths:
-      - .nuget/packages/
-  script:
-    - cd LDS_G08
-    - echo "Restoring packages"
-    - dotnet restore LDS_G08.sln --packages $NUGET_PACKAGES
-    - echo "Building solution"
-    - dotnet build LDS_G08.sln -c $BUILD_CONFIGURATION --no-restore
-    - echo "Publishing Backend project"
-    - dotnet publish ./Backend/Backend.csproj -c $BUILD_CONFIGURATION -o $CI_PROJECT_DIR/$PUBLISH_DIR --no-build
-    - mkdir -p $CI_PROJECT_DIR/$BUILD_DIR
-    - cp -r ./Backend/bin/$BUILD_CONFIGURATION/* $CI_PROJECT_DIR/$BUILD_DIR/ || true
-  artifacts:
-    paths:
-      - $BUILD_DIR
-      - $PUBLISH_DIR
-      - LDS_G08/**/bin/$BUILD_CONFIGURATION/**/*
-      - LDS_G08/**/obj/$BUILD_CONFIGURATION/**/*
-
-test:
-  stage: test
-  dependencies:
-    - build
-  before_script:
-    - echo "Creating .env file at $CI_PROJECT_DIR/LDS_G08/Backend/.env"
-    - cat > "$CI_PROJECT_DIR/LDS_G08/Backend/.env" <<'EOF'
-    - DB_PASSWORD=${DB_PASSWORD}
-    - JWT_SECRET_KEY=${JWT_SECRET_KEY}
-    - REDIS_DF_USER_PASSWORD=${REDIS_DF_USER_PASSWORD}
-    - EOF
-  script:
-    - cd LDS_G08
-    - echo "Restoring packages - test job"
-    - dotnet restore ./LDS_G08.sln --packages $NUGET_PACKAGES
-    - echo "Running tests with coverage collectors"
-    - mkdir -p $CI_PROJECT_DIR/$TEST_RESULTS_DIR
-    - dotnet test ./LDS_G08.sln -c $BUILD_CONFIGURATION --logger "trx;LogFileName=results.trx" --results-directory $CI_PROJECT_DIR/$TEST_RESULTS_DIR --collect:"XPlat Code Coverage"
-    - dotnet tool install --global dotnet-reportgenerator-globaltool --version 5.4.18
-    - export PATH="$PATH:$HOME/.dotnet/tools"
-    - reportgenerator -reports:"$CI_PROJECT_DIR/$TEST_RESULTS_DIR/**/coverage.cobertura.xml" -targetdir:"$CI_PROJECT_DIR/$TEST_RESULTS_DIR/coverage-report" -reporttypes:Html
-    - cp "$CI_PROJECT_DIR/$TEST_RESULTS_DIR/coverage-report/index.html" "$CI_PROJECT_DIR/$TEST_RESULTS_DIR/coverage.cobertura.html" || true
-    - ls -la $CI_PROJECT_DIR/$TEST_RESULTS_DIR
-  after_script:
-    - echo "Cleaning up .env file"
-    - rm -f "$CI_PROJECT_DIR/LDS_G08/Backend/.env"
-    - echo ".env file removed"
-  artifacts:
-    when: always
-    paths:
-      - $TEST_RESULTS_DIR
-    reports:
-      junit: "$TEST_RESULTS_DIR/**/*.trx"
-      coverage_report:
-        coverage_format: cobertura
-        path: "$TEST_RESULTS_DIR/**/coverage.cobertura.html"
-
-deploy:
-  stage: deploy
-  image: ubuntu:22.04
-  dependencies:
-    - build
-  before_script:
-    - echo "Setting up Azure CLI"
-    - apt-get update -qq
-    - apt-get install -y -qq curl zip unzip ca-certificates apt-transport-https lsb-release gnupg jq
-    - curl -sL https://aka.ms/InstallAzureCLIDeb | bash
-    - az version
-  script:
-    - echo "Logging into Azure"
-    - echo "$AZURE_CREDENTIALS" > azure-creds.json
-    - az login --service-principal -u $(cat azure-creds.json | jq -r .clientId) -p $(cat azure-creds.json | jq -r .clientSecret) --tenant $(cat azure-creds.json | jq -r .tenantId)
-    - echo "Creating deployment package"
-    - cd $CI_PROJECT_DIR/$PUBLISH_DIR
-    - zip -r deploy.zip .
-    - cd "$CI_PROJECT_DIR"
-    - echo "Deploying to Azure App Service"
-    - ls -la "$CI_PROJECT_DIR/$PUBLISH_DIR"
-    - test -f "$CI_PROJECT_DIR/$PUBLISH_DIR/deploy.zip" || ( echo "deploy.zip not found"; exit 1 )
-    - az webapp deployment source config-zip --resource-group rg-lds-g08-bd-sp --name "$AZURE_WEBAPP_NAME" --src "$CI_PROJECT_DIR/$PUBLISH_DIR/deploy.zip"
-    - echo "Deployment completed successfully!"
-  after_script:
-    - rm -f azure-creds.json
-  environment:
-    name: production
-    url: https://$AZURE_WEBAPP_URL/swagger
-  when: manual
+# trigger_frontend_mobile:
+#   stage: triggers
+#   trigger:
+#     include: Frontend_Mobile/.gitlab-ci.yml
+#   rules:
+#     - changes:
+#         - Frontend_Mobile/**/*
+#       when: always
+#     - when: never

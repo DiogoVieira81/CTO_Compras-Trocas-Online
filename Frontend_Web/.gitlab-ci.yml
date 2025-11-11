@@ -1,0 +1,61 @@
+stages:
+  - install
+  - build
+  #- test
+
+cache:
+  key: frontend-web-${CI_COMMIT_REF_SLUG}
+  paths:
+    - Frontend_Web/lds_cto_frontend_web/node_modules/
+
+variables:
+  NODE_ENV: production
+  NODE_VERSION: "24.11.0"
+
+install_dependencies:
+  stage: install
+  image: node:$NODE_VERSION
+  script:
+    - cd Frontend_Web/lds_cto_frontend_web
+    - npm ci --include=dev
+  artifacts:
+    paths:
+      - Frontend_Web/lds_cto_frontend_web/node_modules/
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "parent_pipeline"
+    - changes:
+        - Frontend_Web/lds_cto_frontend_web/package.json
+        - Frontend_Web/lds_cto_frontend_web/package-lock.json
+      when: on_success
+
+build_angular:
+  stage: build
+  image: node:$NODE_VERSION
+  dependencies:
+    - install_dependencies
+  script:
+    - cd Frontend_Web/lds_cto_frontend_web
+    - npm run build:production
+  artifacts:
+    paths:
+      - Frontend_Web/lds_cto_frontend_web/dist/
+    expire_in: 1 week
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "parent_pipeline"
+    - changes:
+        - Frontend_Web/lds_cto_frontend_web/**/*
+      when: on_success
+
+# test_angular:
+#   stage: test
+#   image: node:$NODE_VERSION
+#   dependencies:
+#     - install_dependencies
+#   script:
+#     - cd Frontend_Web/lds_cto_frontend_web
+#     - npm test -- --watch=false --browsers=ChromeHeadless
+#   rules:
+#     - if: $CI_PIPELINE_SOURCE == "parent_pipeline"
+#     - changes:
+#         - Frontend_Web/lds_cto_frontend_web/**/*
+#       when: on_success
