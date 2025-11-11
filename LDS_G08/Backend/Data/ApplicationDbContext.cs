@@ -1,33 +1,30 @@
 ﻿using Backend.Models;
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System;
 
 namespace Backend.Data
 {
     /// <summary>
-    /// DbContext da aplicação — consiste no mapeamento EF Core entre as classes e a base de dados.
+    /// The applications DbContext — consists in the EF Core mapping between the classes and the database.
     /// </summary>
     /// <remarks>
-    /// Contém os DbSets e configurações via Fluent API.
+    /// Contains the DbSets and configurations via Fluent API.
     /// </remarks>
     public class ApplicationDbContext : DbContext
     {
         /// <summary>
-        /// Cria uma nova instância do contexto com as opções fornecidas.
+        /// Creates a new instance of the context with the given options.
         /// </summary>
-        /// <param name="options">Opções utilizadas pelo DbContext.</param>
+        /// <param name="options">The options used by the DbContext.</param>
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options) { }
 
-        public ApplicationDbContext()
-        {
-        }
+        public ApplicationDbContext() { }
 
         /// <summary>
-        ///  Método responsável opr configurar a base de dados a ser usada neste contexto.
+        /// Mehtod responsible for configuring the database to be used in this context.
         /// </summary>
-        /// <param name="optionsBuilder">Construtor utilizado para configurar o contexto.</param>
+        /// <param name="optionsBuilder">The builder used to configure the context.</param>
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             if (!optionsBuilder.IsConfigured)
@@ -35,7 +32,6 @@ namespace Backend.Data
                 var config = new ConfigurationBuilder()
                     .SetBasePath(Directory.GetCurrentDirectory())
                     .AddJsonFile("appsettings.json", optional: false)
-                    .AddUserSecrets<ApplicationDbContext>(optional: true)
                     .AddEnvironmentVariables()
                     .Build();
 
@@ -57,7 +53,6 @@ namespace Backend.Data
                         masked = masked.Replace(dbPassword, "***");
                     Console.WriteLine($"[Debug] Using connection: {masked}");
 
-
                     optionsBuilder
                     .UseLazyLoadingProxies()
                     .UseSqlServer(connectionString);
@@ -70,40 +65,43 @@ namespace Backend.Data
             }
         }
 
-        /// <summary>DbSet de utilizadores.</summary>
-        public DbSet<User> Users { get; set; }
+        /// <summary>The users DbSet.</summary>
+        public DbSet<User> Users { get; set; } = null!;
 
-        /// <summary>DbSet de anúncios.</summary>
-        public DbSet<Ad> Ads { get; set; }
+        /// <summary>The ads DbSet.</summary>
+        public DbSet<Ad> Ads { get; set; } = null!;
 
-        /// <summary>DbSet de avaliações a utilizadores.</summary>
-        public DbSet<UserRating> UserRatings { get; set; }
+        /// <summary>DbSet of the reviews to users.</summary>
+        public DbSet<UserRating> UserRatings { get; set; } = null!;
 
-        /// <summary>DbSet de avaliações a anúncios.</summary>
-        public DbSet<AdRating> AdRatings { get; set; }
+        /// <summary>DbSet of the ads ratings.</summary>
+        public DbSet<AdRating> AdRatings { get; set; } = null!;
 
-        /// <summary>DbSet de denúncias.</summary>
-        public DbSet<Report> Reports { get; set; }
+        /// <summary>DbSet of reports.</summary>
+        public DbSet<Report> Reports { get; set; } = null!;
 
-        /// <summary>DbSet de imagens de anúncios.</summary>
-        public DbSet<ImageAd> ImageAds { get; set; }
+        /// <summary>DbSet of the ads images.</summary>
+        public DbSet<ImageAd> ImageAds { get; set; } = null!;
 
-        /// <summary>DbSet de categorias.</summary>
-        public DbSet<Category> Categories { get; set; }
+        /// <summary>DbSet of categories.</summary>
+        public DbSet<Category> Categories { get; set; } = null!;
 
-        /// <summary>DbSet de favoritos.</summary>
-        public DbSet<Favorite> Favorites { get; set; }
+        /// <summary>DbSet of favorites.</summary>
+        public DbSet<Favorite> Favorites { get; set; } = null!;
 
-        /// <summary>DbSet de transacções.</summary>
-        public DbSet<Transaction> Transactions { get; set; }
+        /// <summary>DbSet of transactions.</summary>
+        public DbSet<Transaction> Transactions { get; set; } = null!;
+
+        /// <summary>DbSet of the refresh tokens.</summary>
+        public DbSet<RefreshToken> RefreshTokens { get; set; } = null!;
 
         /// <summary>
-        /// Configura o modelo (tabelas, chaves, relacionamentos e constraints).
+        /// Configures the model (tables, keys, relationships and constraints).
         /// </summary>
-        /// <param name="modelBuilder">Construtor do modelo do EF Core.</param>
+        /// <param name="modelBuilder">The model builder of EF Core.</param>
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            
+
             modelBuilder.Entity<User>().HasKey(u => u.UserId);
             modelBuilder.Entity<Ad>().HasKey(a => a.AdId);
             modelBuilder.Entity<UserRating>().HasKey(ur => ur.UserRatingId);
@@ -112,6 +110,7 @@ namespace Backend.Data
             modelBuilder.Entity<ImageAd>().HasKey(i => i.ImageId);
             modelBuilder.Entity<Category>().HasKey(c => c.CategoryId);
             modelBuilder.Entity<Transaction>().HasKey(t => t.TransactionId);
+            modelBuilder.Entity<RefreshToken>().HasKey(rt => rt.RefreshTokenId);
             modelBuilder.Entity<Favorite>()
                 .HasKey(f => new { f.UserId, f.AdId });
 
@@ -137,13 +136,16 @@ namespace Backend.Data
                 .HasOne(r => r.Ad)
                 .WithMany(a => a.Reports)
                 .HasForeignKey(r => r.AdId)
-                .OnDelete(DeleteBehavior.Restrict);///-------------------------------------
+                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Report>()
                 .HasOne(r => r.Author)
                 .WithMany(u => u.ReportsAuthored)
                 .HasForeignKey(r => r.AuthorId)
-                .OnDelete(DeleteBehavior.Restrict);///--------------------------------------
+                .OnDelete(DeleteBehavior.Restrict);
+
+
+            modelBuilder.Entity<Favorite>().HasKey(f => new { f.UserId, f.AdId });
 
             modelBuilder.Entity<Favorite>()
                 .HasOne(f => f.User)
@@ -157,11 +159,13 @@ namespace Backend.Data
                 .HasForeignKey(f => f.AdId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+
+
             modelBuilder.Entity<UserRating>()
                 .HasOne(ur => ur.Rater)
                 .WithMany(u => u.UserRatingsPublished)
                 .HasForeignKey(ur => ur.RaterId)
-                .OnDelete(DeleteBehavior.ClientSetNull);///-------------------------------
+                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<UserRating>()
                 .HasOne(ur => ur.Rated)
@@ -179,21 +183,27 @@ namespace Backend.Data
                 .HasOne(ar => ar.Rater)
                 .WithMany(u => u.AdRatingsPublished)
                 .HasForeignKey(ar => ar.RaterId)
-                .OnDelete(DeleteBehavior.ClientSetNull);///--------------------------------------
+                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Transaction>()
                 .HasOne(t => t.Buyer)
                 .WithMany(u => u.TransactionsAsBuyer)
                 .HasForeignKey(t => t.BuyerId)
-                .OnDelete(DeleteBehavior.ClientSetNull);///------------------------------------
+                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Transaction>()
                 .HasOne(t => t.Ad)
                 .WithMany(a => a.Transactions)
                 .HasForeignKey(t => t.AdId)
-                .OnDelete(DeleteBehavior.Restrict);///-----------------------------------------
-      
-            modelBuilder.Entity<User>(entity => 
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<RefreshToken>()
+                .HasOne(rt => rt.User)
+                .WithMany(u => u.RefreshTokens)
+                .HasForeignKey(rt => rt.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<User>(entity =>
             {
                 entity.ToTable(t => t.HasCheckConstraint(
                     "CK_User_Avg_Rating_Value",
@@ -204,18 +214,20 @@ namespace Backend.Data
                 entity.Property(u => u.Name).HasMaxLength(50);
 
                 entity.Property(u => u.Email).HasMaxLength(50);
-                
+
                 entity.HasIndex(u => u.Email).IsUnique();
 
                 entity.Property(u => u.Phone).HasMaxLength(14);
-                
+
                 entity.HasIndex(u => u.Phone).IsUnique();
 
-                entity.Property(u => u.Password).HasMaxLength(16);
+                entity.Property(u => u.Password).HasMaxLength(200);
 
                 entity.Property(u => u.Location).HasMaxLength(50);
 
                 entity.Property(u => u.ProfileImage).HasMaxLength(200);
+
+                entity.Property(u => u.FailedLoginAttempts).HasDefaultValue(0);
             });
 
 
@@ -251,7 +263,7 @@ namespace Backend.Data
 
                 entity.ToTable(t => t.HasCheckConstraint(
                     "CK_Quantity_Allowed_Value",
-                    "[Quantity] BETWEEN 1 AND 1000"));
+                    "[Quantity] BETWEEN 0 AND 1000"));
 
                 entity.ToTable(t => t.HasCheckConstraint(
                     "CK_Sending_Cost_Value",
@@ -294,7 +306,7 @@ namespace Backend.Data
                     "[Reason] IN ('Dados de vendedor errados', " +
                     "'Problemas com o artigo/serviço', " +
                     "'Anúncio enganoso (não fraudulento)', " +
-                    "'Fraude', 'Conteúdo ofensivo ou de mau gosto')"));///-----------------------------
+                    "'Fraude', 'Conteúdo ofensivo ou de mau gosto')"));
 
                 entity.Property(u => u.Description).HasMaxLength(300);
 
@@ -374,6 +386,12 @@ namespace Backend.Data
                 entity.ToTable(t => t.HasCheckConstraint(
                     "RI_(Favourite)_Ad_Id_Higher_That_0",
                     "[AdId] > 0"));
+            });
+
+            modelBuilder.Entity<RefreshToken>(entity =>
+            {
+                entity.Property(rt => rt.Token).HasMaxLength(200);
+                entity.HasIndex(rt => rt.Token).IsUnique();
             });
         }
     }

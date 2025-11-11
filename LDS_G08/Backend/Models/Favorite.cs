@@ -1,18 +1,31 @@
-﻿namespace Backend.Models
+﻿using System.Text.Json.Serialization;
+
+namespace Backend.Models
 {
-    /// <summary> Representa um anúncio favoritado por um utilizador. </summary>
+    /// <summary> Represents an ad that has been favorited by a user. </summary>
     public class Favorite
     {
-        /// <summary>ID do utilizador que criou o favorito (FK).</summary>
+
+        #region Attribute declaration
+
+        /// <summary>The id of the user that favorited the ad (FK).</summary>
         public int UserId { get; set; }
 
-        /// <summary>ID do anúncio favoritado (FK).</summary>
+        /// <summary>The id of the favorited ad (FK).</summary>
         public int AdId { get; set; }
 
-        /// /// <summary>Utilizador que favoritou.</summary>
-        public required virtual User User { get; set; }
+        #endregion
 
-        /// <summary>Anúncio favorito.</summary>
-        public required virtual Ad Ad { get; set; }
+        #region Navigation properties
+
+        /// /// <summary>The user that favorited the ad.</summary>
+        [JsonIgnore]
+        public virtual User? User { get; set; }
+
+        /// <summary>The favorited ad.</summary>
+        [JsonIgnore]
+        public virtual Ad? Ad { get; set; }
+
+        #endregion
     }
 }

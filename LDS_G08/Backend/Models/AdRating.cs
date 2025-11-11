@@ -1,37 +1,47 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace Backend.Models
 {
-    /// <summary> Avaliação de um anúncio. </summary>
+    /// <summary> The rating of an ad. </summary>
     public class AdRating
     {
-        /// <summary>Identificador da avaliação (PK).</summary>
+
+        #region Attribute declaration
+
+        /// <summary>The unique identifier of the rating (PK).</summary>
         public int AdRatingId { get; set; }
 
-        /// <summary>ID para o anúncio avaliado (FK).</summary>
+        /// <summary>The id of the ad (FK).</summary>
         public int AdId { get; set; }
 
-        /// <summary>ID do utilizador que avaliou o anúncio (FK).</summary>
+        /// <summary>The id of the reviewer (FK).</summary>
         public int RaterId { get; set; }
 
-        /// <summary>Valor da avaliação.</summary>
+        /// <summary>The rating given.</summary>
         public required int Rating { get; set; }
 
-        /// <summary>Comentário opcional.</summary>
+        /// <summary>An optional comment.</summary>
         [StringLength(100, MinimumLength = 5)]
         public string? Comment { get; set; }
 
-        /// <summary>URL de imagem opcional.</summary>
+        /// <summary>The URL of an attached image (optional).</summary>
         [StringLength(200, MinimumLength = 5)]
         public string? ImageURL { get; set; }
 
-        /// <summary>Data de criação da avaliação.</summary>
-        public required DateTime CreatedAt { get; set; }
+        /// <summary>The date at which the review was made.</summary>
+        public DateTime? CreatedAt { get; set; }
 
-        /// <summary>Anúncio avaliado.</summary>
-        public required virtual Ad Ad { get; set; }
+        #endregion
 
-        /// <summary>Utilizador que avaliou.</summary>
-        public required virtual User Rater { get; set; }
+        #region Navigation properties
+
+        /// <summary>The rated ad.</summary>
+        public virtual Ad? Ad { get; set; }
+
+        /// <summary>The rater.</summary>
+        public virtual User? Rater { get; set; }
+
+        #endregion
     }
 }

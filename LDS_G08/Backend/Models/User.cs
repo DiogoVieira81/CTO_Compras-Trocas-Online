@@ -1,70 +1,84 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace Backend.Models
 {
     /// <summary>
-    /// Representa um utilizador da aplicação.
+    /// Represents a user in the app.
     /// </summary>
     /// <remarks>
-    /// Contém propriedades básicas do utilizador e colecções de entidades relacionadas.
+    /// Contains the user's basic properties and his collections.
     /// </remarks>
     public class User
     {
-        /// <summary>Identificador único do utilizador (PK).</summary>
+        /// <summary>The user's unique identifier (PK).</summary>
         public int UserId { get; set; }
 
-        /// <summary>Nome completo do utilizador.</summary>
+        /// <summary>The user's name.</summary>
         [StringLength(50, MinimumLength = 2)]
         public required string Name { get; set; }
 
-        /// <summary>Endereço de e-mail do utilizador.</summary>
+        /// <summary>The user's email address.</summary>
         [StringLength(50, MinimumLength = 5)]
         public required string Email { get; set; }
 
-        /// <summary>Data de nascimento do utilizador.</summary>
+        /// <summary>The user's birthdate.</summary>
         public required DateTime BirthDate { get; set; }
 
-        /// <summary>Número de telefone.</summary>
+        /// <summary>The user's phone number.</summary>
         [StringLength(14, MinimumLength = 14)]
         public required string Phone { get; set; }
 
-        /// <summary>Hash da password do utilizador.</summary>
-        [StringLength(16, MinimumLength = 8)]
+        /// <summary>Hash of the user's password.</summary>
+        [StringLength(200, MinimumLength = 8)]
         public required string Password { get; set; }
 
-        /// <summary>Localização textual.</summary>
+        /// <summary>Textual location of the user.</summary>
         [StringLength(50, MinimumLength = 10)]
         public required string Location { get; set; }
 
-        /// <summary>URL da imagem de perfil.</summary>
+        /// <summary>URL of the profile image.</summary>
         [StringLength(200, MinimumLength = 5)]
         public required string ProfileImage { get; set; }
 
-        /// <summary>Indicador do estatuto do utilizador (administrador ou não).</summary>
+        /// <summary>Indicator of the role of the user (whether he is an admin or not).</summary>
         public required bool IsAdmin { get; set; }
 
-        /// <summary>Média das avaliações recebidas.</summary>
+        /// <summary>Average of the ratings received.</summary>
         public decimal? AvgRating { get; set; }
 
-        /// <summary> Anúncios publicados por este utilizador. </summary>
-        public required virtual ICollection<Ad> Ads { get; set; } = [];
+        /// <summary>Number of failed login attempts.</summary>
+        public int FailedLoginAttempts { get; set; } = 0;
 
-        /// <summary>Avaliações feitas por outros utilizadores a este.</summary>
-        public required virtual ICollection<UserRating> RatingsReceived { get; set; } = [];
+        /// <summary>The date at which the account will be unlocked.</summary>
+        public DateTime? LockedUntil { get; set; }
 
-        /// <summary>Avaliações publicadas por este utilizador a outros.</summary>
-        public required virtual ICollection<UserRating> UserRatingsPublished { get; set; } = [];
+        /// <summary>Indicates whether the user account is deleted.</summary>
+        public required bool IsDeleted { get; set; } = false;
 
-        /// <summary>Avaliações de anúncios publicadas por este utilizador.</summary>
-        public required virtual ICollection<AdRating> AdRatingsPublished { get; set; } = [];
+        /// <summary> Ads published by this user.</summary>
+        public required virtual ICollection<Ad> Ads { get; set; } = [ ];
 
-        /// <summary>Denúncias que este utilizador submeteu.</summary>
-        public required virtual ICollection<Report> ReportsAuthored { get; set; } = [];
+        /// <summary>Ratings published by other users about this.</summary>
+        public required virtual ICollection<UserRating> RatingsReceived { get; set; } = [ ];
 
-        /// <summary>Favoritos do utilizador.</summary>
-        public required virtual ICollection<Favorite> Favorites { get; set; } = [];
+        /// <summary>Ratings that this user published on other users.</summary>
+        public required virtual ICollection<UserRating> UserRatingsPublished { get; set; } = [ ];
 
-        /// <summary>Histórico de compras do utilizador.</summary>
-        public required virtual ICollection<Transaction> TransactionsAsBuyer { get; set; } = [];
+        /// <summary>Ratings that this user published on ads.</summary>
+        [JsonIgnore]
+        public virtual ICollection<AdRating>? AdRatingsPublished { get; set; } = [ ];
+
+        /// <summary>Reports that this user submitted.</summary>
+        public required virtual ICollection<Report> ReportsAuthored { get; set; } = [ ];
+
+        /// <summary>The ads that the user favorited.</summary>
+        public required virtual ICollection<Favorite> Favorites { get; set; } = [ ];
+
+        /// <summary>The user's transaction history.</summary>
+        public required virtual ICollection<Transaction> TransactionsAsBuyer { get; set; } = [ ];
+
+        /// <summary>The user's refresh tokens.</summary>
+        public required virtual ICollection<RefreshToken> RefreshTokens { get; set; } = [ ];
     }
 }
