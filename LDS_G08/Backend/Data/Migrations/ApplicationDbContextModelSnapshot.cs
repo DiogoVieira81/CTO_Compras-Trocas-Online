@@ -33,6 +33,12 @@ namespace Backend.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AdId"));
 
+                    b.Property<bool>("Active")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Approval")
+                        .HasColumnType("int");
+
                     b.Property<decimal?>("AvgRating")
                         .HasPrecision(3, 2)
                         .HasColumnType("decimal(3,2)");
@@ -49,6 +55,9 @@ namespace Backend.Data.Migrations
 
                     b.Property<bool>("IsTrade")
                         .HasColumnType("bit");
+
+                    b.Property<DateTime?>("OutOfStockAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<decimal?>("Price")
                         .HasPrecision(18, 2)
@@ -67,9 +76,8 @@ namespace Backend.Data.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<string>("State")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("State")
+                        .HasColumnType("int");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -86,7 +94,7 @@ namespace Backend.Data.Migrations
                         {
                             t.HasCheckConstraint("CK_Price_Higher_That_0_Or_Null", "[Price] > 0 OR [Price] IS NULL");
 
-                            t.HasCheckConstraint("CK_Quantity_Allowed_Value", "[Quantity] BETWEEN 1 AND 1000");
+                            t.HasCheckConstraint("CK_Quantity_Allowed_Value", "[Quantity] BETWEEN 0 AND 1000");
 
                             t.HasCheckConstraint("CK_Sending_Cost_Value", "[SendingCost] >= 0 OR [SendingCost] IS NULL");
 
@@ -115,7 +123,7 @@ namespace Backend.Data.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<DateTime>("CreatedAt")
+                    b.Property<DateTime?>("CreatedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("ImageURL")
@@ -153,6 +161,9 @@ namespace Backend.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CategoryId"));
 
                     b.Property<bool>("Approved")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
                     b.Property<string>("Name")
@@ -214,6 +225,44 @@ namespace Backend.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Backend.Models.RefreshToken", b =>
+                {
+                    b.Property<int>("RefreshTokenId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RefreshTokenId"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsRevoked")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("RefreshTokenId");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RefreshTokens");
+                });
+
             modelBuilder.Entity("Backend.Models.Report", b =>
                 {
                     b.Property<int>("ReportId")
@@ -235,13 +284,11 @@ namespace Backend.Data.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
-                    b.Property<string>("Reason")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("Reason")
+                        .HasColumnType("int");
 
-                    b.Property<string>("State")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("State")
+                        .HasColumnType("int");
 
                     b.HasKey("ReportId");
 
@@ -279,16 +326,14 @@ namespace Backend.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("PaymentMethod")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("PaymentMethod")
+                        .HasColumnType("int");
 
                     b.Property<int>("Quantity")
                         .HasColumnType("int");
 
-                    b.Property<string>("State")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("State")
+                        .HasColumnType("int");
 
                     b.Property<decimal>("Value")
                         .HasPrecision(18, 2)
@@ -336,13 +381,24 @@ namespace Backend.Data.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int>("FailedLoginAttempts")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.Property<bool>("IsAdmin")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
                     b.Property<string>("Location")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("LockedUntil")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -351,8 +407,8 @@ namespace Backend.Data.Migrations
 
                     b.Property<string>("Password")
                         .IsRequired()
-                        .HasMaxLength(16)
-                        .HasColumnType("nvarchar(16)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("Phone")
                         .IsRequired()
@@ -453,6 +509,7 @@ namespace Backend.Data.Migrations
                     b.HasOne("Backend.Models.User", "Rater")
                         .WithMany("AdRatingsPublished")
                         .HasForeignKey("RaterId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Ad");
@@ -490,6 +547,17 @@ namespace Backend.Data.Migrations
                     b.Navigation("Ad");
                 });
 
+            modelBuilder.Entity("Backend.Models.RefreshToken", b =>
+                {
+                    b.HasOne("Backend.Models.User", "User")
+                        .WithMany("RefreshTokens")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Backend.Models.Report", b =>
                 {
                     b.HasOne("Backend.Models.Ad", "Ad")
@@ -520,6 +588,7 @@ namespace Backend.Data.Migrations
                     b.HasOne("Backend.Models.User", "Buyer")
                         .WithMany("TransactionsAsBuyer")
                         .HasForeignKey("BuyerId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Ad");
@@ -538,6 +607,7 @@ namespace Backend.Data.Migrations
                     b.HasOne("Backend.Models.User", "Rater")
                         .WithMany("UserRatingsPublished")
                         .HasForeignKey("RaterId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Rated");
@@ -572,6 +642,8 @@ namespace Backend.Data.Migrations
                     b.Navigation("Favorites");
 
                     b.Navigation("RatingsReceived");
+
+                    b.Navigation("RefreshTokens");
 
                     b.Navigation("ReportsAuthored");
 

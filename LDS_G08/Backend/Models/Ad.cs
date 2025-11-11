@@ -1,72 +1,87 @@
-﻿using System.ComponentModel.DataAnnotations;
-using static System.Net.Mime.MediaTypeNames;
+﻿using Backend.Models.Enums;
+using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace Backend.Models
 {
-    /// <summary> Representa um anúncio/publicação. </summary>
+    /// <summary> Represents an ad. </summary>
     public class Ad
     {
-        /// <summary>Identificador único do anúncio (PK).</summary>
+        #region Attribute declaration
+
+        /// <summary>Unique identifier of the ad (PK).</summary>
         public int AdId { get; set; }
 
-        /// <summary>ID da categoria deste anúncio. (FK)</summary>
+        /// <summary>The id of the category of the ad (FK).</summary>
         public int CategoryId { get; set; }
 
-        /// <summary>ID do dono do anúncio. (FK)</summary>
+        /// <summary>The id of the ad's owner (FK).</summary>
         public int SellerId { get; set; }
 
-        /// <summary>Título do anúncio.</summary>
+        /// <summary>The ad's title.</summary>
         [StringLength(60, MinimumLength = 2)]
         public required string Title { get; set; }
 
-        /// <summary>Preço do artigo.</summary>
+        /// <summary>The product's price.</summary>
         public decimal? Price { get; set; }
 
-        /// <summary>Descrição do anúncio.</summary>
+        /// <summary>The ad's description.</summary>
         [StringLength(300, MinimumLength = 5)]
         public string? Description { get; set; }
 
-        /// <summary>Estado do artigo.</summary>
-        public required string State { get; set; }
+        /// <summary>The product's state.</summary>
+        public required AdState State { get; set; }
 
-        /// <summary>Quantidade em stock.</summary>
+        /// <summary>The amount of product in stock.</summary>
         public required int Quantity { get; set; }
 
-        /// <summary>Indicador da intenção de reposição do stock ~do produto.</summary>
+        /// <summary>Indicates if the ad is going to be restocked or not.</summary>
         public required bool Restock { get; set; }
 
-        /// <summary>Indica se o anúncio é de troca ou não.</summary>
+        /// <summary>Indicates if the owner accepts trades or not.</summary>
         public required bool IsTrade { get; set; }
 
-        /// <summary>Custo de envio associado.</summary>
+        /// <summary>The associated sending cost.</summary>
         public decimal? SendingCost { get; set; }
 
-        /// <summary>Média das avaliações do anúncio.</summary>
+        /// <summary>The average of the ad's ratings.</summary>
         public decimal? AvgRating { get; set; }
 
-        /// <summary>Data de criação do anúncio.</summary>
-        public required DateTime CreatedAt { get; set; }
+        public required Approval Approval { get; set; }
 
+        public required bool Active { get; set; }
 
-        /// <summary>Categoria do anúncio.</summary>
-        public required virtual Category Category { get; set; }
+        /// <summary>The creation date of the ad.</summary>
+        public DateTime CreatedAt { get; set; }
 
-        /// <summary>Vendedor do anúncio.</summary>
-        public required virtual User Seller { get; set; }
+        public DateTime? OutOfStockAt { get; set; }
 
-        /// <summary>Imagens associadas a este anúncio.</summary>
-        public required virtual ICollection<ImageAd> Images { get; set; } = [];
+        #endregion
 
-        /// <summary>Denúncias deste anúncio.</summary>
-        public required virtual ICollection<Report> Reports { get; set; } = [];
+        #region navigation properties
 
-        /// <summary>Utilizadores que favoritaram este anúncio.</summary>
-        public required virtual ICollection<Favorite> FavoritedBy { get; set; } = [];
+        /// <summary>The ad's category.</summary>
+        public virtual Category? Category { get; set; }
 
-        /// <summary>Avaliações feitas a este anúncio.</summary>
-        public required virtual ICollection<AdRating> AdRatings { get; set; } = [];
+        /// <summary>The seller of the Ad.</summary>
+        [JsonIgnore]
+        public virtual User? Seller { get; set; }
 
-        /// <summary>Compras deste anúncio.</summary>
-        public required virtual ICollection<Transaction> Transactions { get; set; } = [];
+        /// <summary>The ad's images.</summary>
+        public required virtual ICollection<ImageAd> Images { get; set; } = [ ];
+
+        /// <summary>Reports submitted about this ad.</summary>
+        public required virtual ICollection<Report> Reports { get; set; } = [ ];
+
+        /// <summary>The users that saved this ad as "favorite".</summary>
+        public required virtual ICollection<Favorite> FavoritedBy { get; set; } = [ ];
+
+        /// <summary>This ad's ratings.</summary>
+        public required virtual ICollection<AdRating> AdRatings { get; set; } = [ ];
+
+        /// <summary>The purchases of this ad.</summary>
+        public required virtual ICollection<Transaction> Transactions { get; set; } = [ ];
+
+        #endregion
     }
 }
